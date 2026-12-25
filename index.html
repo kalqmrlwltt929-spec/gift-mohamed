@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>هدية لينة ومحمد</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1a0b1e, #3b1239, #120818);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 24px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: none;
+      margin: 8px 0;
+      font-size: 15px;
+      text-align: center;
+      outline: none;
+      color: #1a0b1e;
+      background: #fff;
+    }
+    textarea {
+      min-height: 82px;
+      resize: vertical;
+      text-align: right;
+      line-height: 1.6;
+    }
+    button, .upload-label {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: #ff4d8d;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .error { color: #ff9ab8; font-size: 14px; min-height: 20px; }
+    .hidden { display: none; }
+    .counter {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 18px 0;
+    }
+    .box {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 12px 6px;
+    }
+    .box strong { display: block; font-size: 22px; color: #ff85b3; }
+    .memory {
+      margin-top: 16px;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 16px;
+      padding: 12px;
+    }
+    .memory img {
+      width: 100%;
+      height: 230px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .memory img:active { transform: scale(0.98); }
+    .tap-hint { font-size: 12px; opacity: 0.72; margin: 0 0 8px; }
+    .controls { display: flex; gap: 8px; margin-top: 10px; }
+    .controls button {
+      padding: 9px;
+      font-size: 14px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .delete-btn {
+      background: rgba(255, 77, 109, 0.22) !important;
+      color: #ffb3c6;
+    }
+    .add-section {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .upload-label {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px dashed rgba(255, 133, 179, 0.65);
+      font-size: 14px;
+      padding: 10px;
+      margin-top: 6px;
+    }
+    .status-note {
+      font-size: 12px;
+      opacity: 0.78;
+      margin-top: 8px;
+      color: #ffd1e3;
+    }
+    .notes-section, .backup-section {
+      margin-top: 18px;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: right;
+    }
+    .notes-section h3, .backup-section h3 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      text-align: center;
+      color: #ffb3cf;
+    }
+    .note-item {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .note-text {
+      font-size: 14px;
+      line-height: 1.7;
+      color: #ffeaf2;
+      word-break: break-word;
+      white-space: pre-line;
+    }
+    .note-del {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 12px;
+      background: rgba(255, 77, 109, 0.28);
+      color: #ffc2d4;
+      flex-shrink: 0;
+    }
+    .notes-actions, .backup-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .secondary-btn {
+      background: rgba(255, 255, 255, 0.14);
+      font-size: 13px;
+      padding: 9px;
+    }
+    .final-msg {
+      margin-top: 18px;
+      line-height: 1.8;
+      color: #ffe3ee;
+      font-size: 15px;
+    }
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 4, 14, 0.9);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 999;
+    }
+    .lightbox.hidden { display: none; }
+    .lightbox-box {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 20px;
+      padding: 16px;
+      text-align: center;
+    }
+    .lightbox-box img {
+      width: 100%;
+      max-height: 62vh;
+      object-fit: contain;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.35);
+    }
+    .lightbox-caption {
+      margin: 14px 0 12px;
+      font-size: 15px;
+      line-height: 1.75;
+      color: #ffe9f2;
+      white-space: pre-line;
+    }
+    .close-btn { background: #ff4d8d; padding: 10px; font-size: 15px; }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة كلمة السر -->
+  <div class="card" id="lockScreen">
+    <h2>لينة &amp; محمد ❤️</h2>
+    <p style="opacity:.8;font-size:14px;">أدخل كلمة السر لفتح الهدية</p>
+    <input type="text" id="passInput" placeholder="اكتب كلمة السر هنا" />
+    <button onclick="unlock()">فتح الهدية</button>
+    <div class="error" id="errorMsg"></div>
+  </div>
+
+  <!-- محتوى الصفحة بعد الفتح -->
+  <div class="card hidden" id="mainScreen">
+    <h2 id="titleText">لينة ومحمد ✨</h2>
+    <p style="opacity:.85;font-size:14px;">منذ 18 أغسطس 2026</p>
+
+    <div class="counter">
+      <div class="box"><strong id="days">0</strong><span>أيام</span></div>
+      <div class="box"><strong id="hours">0</strong><span>ساعات</span></div>
+      <div class="box"><strong id="minutes">0</strong><span>دقائق</span></div>
+    </div>
+
+    <div class="memory">
+      <img id="memoryImg" src="photo1.jpg" alt="ذكرى لينة ومحمد" onclick="openLightbox()" />
+      <p class="tap-hint">اضغطي على الصورة لعرضها مع النص</p>
+      <p id="memoryCaption" style="margin:0;font-size:14px;line-height:1.75;white-space:pre-line;">أجمل لحظة جمعت لينة ومحمد وما زالت في بالي.</p>
+      <p id="slideCount" dir="ltr" style="margin:8px 0 0;font-size:12px;opacity:.75;"></p>
+
+      <div class="controls">
+        <button type="button" onclick="prevSlide()">السابق</button>
+        <button type="button" class="delete-btn" onclick="deleteCurrentSlide()">حذف</button>
+        <button type="button" onclick="nextSlide()">التالي</button>
+      </div>
+
+      <div class="add-section">
+        <textarea id="newCaption" placeholder="اكتبي تعليق للصورة أو الصور الجديدة (اختياري)..."></textarea>
+        <label for="galleryInput" class="upload-label">+ إضافة صور من المعرض (أي عدد) 📷</label>
+        <input type="file" id="galleryInput" accept="image/*" multiple class="hidden" onchange="addFromGallery(event)" />
+        <div class="status-note" id="uploadStatus"></div>
+      </div>
+    </div>
+
+    <!-- قسم التعليقات والنصوص بدون صورة -->
+    <div class="notes-section">
+      <h3>تعليقات ونصوص بدون صورة 💌</h3>
+      <textarea id="textNoteInput" placeholder="اكتبي تعليق طويل أو رسالة أو خاطرة..."></textarea>
+      <button type="button" onclick="addTextNote()">إضافة نص / تعليق</button>
+      <div class="notes-actions">
+        <button type="button" class="secondary-btn" onclick="addMultipleLines()">تقسيم الأسطر إلى تعليقات منفصلة</button>
+        <button type="button" class="secondary-btn delete-btn" onclick="clearAllNotes()">مسح الكل</button>
+      </div>
+      <div class="status-note" id="notesCount"></div>
+      <div id="notesList"></div>
+    </div>
+
+    <!-- قسم الحفظ والمشاركة (تصدير / دمج استيراد JSON) -->
+    <div class="backup-section">
+      <h3>حفظ ومشاركة النسخة 📦</h3>
+      <div class="backup-actions">
+        <button type="button" class="secondary-btn" onclick="exportGiftJSON()">تصدير ملف الهدية</button>
+        <label for="importJsonInput" class="secondary-btn" style="display:block;width:100%;border-radius:12px;cursor:pointer;text-align:center;font-weight:700;">دمج ملف جديد</label>
+        <input type="file" id="importJsonInput" accept="application/json,.json" class="hidden" onchange="importGiftJSON(event)" />
+      </div>
+      <div class="status-note" id="backupStatus">الاستيراد يضيف الجديد فوق الموجود من غير مسح أي حاجة أضفتيها.</div>
+    </div>
+
+    <div class="final-msg">
+      كل يوم يمر وحكاية لينة ومحمد أجمل. شكرًا على كل ضحكة وكل تفصيل صغير.
+    </div>
+  </div>
+
+  <!-- نافذة معاينة الصورة مع النص -->
+  <div class="lightbox hidden" id="lightbox" onclick="handleBackdropClick(event)">
+    <div class="lightbox-box">
+      <img id="lightboxImg" src="" alt="معاينة الذكرى" />
+      <p class="lightbox-caption" id="lightboxCaption"></p>
+      <button type="button" class="close-btn" onclick="closeLightbox()">إغلاق</button>
+    </div>
+  </div>
+
+  <script>
+    const SECRET_PASS = "18 8 2026";
+    const START_DATE = new Date("2026-08-18T00:00:00");
+    const STORAGE_KEY = "lina_mohamed_slides_v3";
+    const NOTES_KEY = "lina_mohamed_text_notes_v2";
+
+    const defaultSlides = [
+      { src: "photo1.jpg", caption: "أجمل لحظة جمعت لينة ومحمد وما زالت في بالي." },
+      { src: "photo2.jpg", caption: "ضحكتكم اللي بتغيّر اليوم بالكامل." },
+      { src: "photo3.jpg", caption: "ذكرى صغيرة بس قيمتها كبيرة جدًا." }
+    ];
+
+    let slides = loadSlides();
+    let notes = loadNotes();
+    let currentSlide = 0;
+
+    function cleanCaption(text) {
+      if (typeof text !== "string") return "ذكرى جميلة ❤️";
+      const trimmed = text.trim();
+      if (!trimmed) return "ذكرى جميلة ❤️";
+      const half = Math.floor(trimmed.length / 2);
+      const firstHalf = trimmed.slice(0, half).trim();
+      const secondHalf = trimmed.slice(half).trim();
+      if (firstHalf && firstHalf === secondHalf) return firstHalf;
+      return trimmed;
+    }
+
+    function loadSlides() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed.map((item) => ({ src: item.src, caption: cleanCaption(item.caption) }));
+          }
+        }
+      } catch (e) {}
+      return defaultSlides;
+    }
+
+    function saveSlides() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(slides));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function loadNotes() {
+      try {
+        const saved = localStorage.getItem(NOTES_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function saveNotes() {
+      try {
+        localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+      } catch (e) {}
+    }
+
+    function updateNotesCount() {
+      document.getElementById("notesCount").textContent = `عدد النصوص المحفوظة: ${notes.length}`;
+    }
+
+    function renderNotes() {
+      const list = document.getElementById("notesList");
+      updateNotesCount();
+      if (!notes.length) {
+        list.innerHTML = '<p style="font-size:13px;opacity:.7;text-align:center;margin:10px 0 0;">لا توجد تعليقات نصية بعد.</p>';
+        return;
+      }
+      list.innerHTML = "";
+      notes.forEach((note, index) => {
+        const item = document.createElement("div");
+        item.className = "note-item";
+
+        const span = document.createElement("span");
+        span.className = "note-text";
+        span.textContent = note;
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "note-del";
+        delBtn.textContent = "حذف";
+        delBtn.onclick = () => deleteTextNote(index);
+
+        item.appendChild(span);
+        item.appendChild(delBtn);
+        list.appendChild(item);
+      });
+    }
+
+    function addTextNote() {
+      const input = document.getElementById("textNoteInput");
+      const text = input.value.trim();
+      if (!text) return;
+      notes.unshift(text);
+      saveNotes();
+      renderNotes();
+      input.value = "";
+    }
+
+    function addMultipleLines() {
+      const input = document.getElementById("textNoteInput");
+      const lines = input.value.split(/\n+/).map((line) => line.trim()).filter(Boolean);
+      if (!lines.length) return;
+      notes = [...lines.reverse(), ...notes];
+      saveNotes();
+      renderNotes();
+      input.value = "";
+    }
+
+    function deleteTextNote(index) {
+      notes.splice(index, 1);
+      saveNotes();
+      renderNotes();
+    }
+
+    function clearAllNotes() {
+      if (!notes.length) return;
+      notes = [];
+      saveNotes();
+      renderNotes();
+    }
+
+    function exportGiftJSON() {
+      const payload = {
+        app: "lina_mohamed_gift",
+        exportedAt: new Date().toISOString(),
+        slides,
+        notes
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "hediya-lina-mohamed.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      document.getElementById("backupStatus").textContent = "تم تحميل ملف النسخة الاحتياطية (hediya-lina-mohamed.json).";
+    }
+
+    function importGiftJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!Array.isArray(data.slides) || !Array.isArray(data.notes)) {
+            throw new Error("Invalid format");
+          }
+
+          const existingSlideKeys = new Set(
+            slides.map((s) => `${s.src}::${cleanCaption(s.caption)}`)
+          );
+          let addedSlides = 0;
+          data.slides.forEach((item) => {
+            const cleanItem = { src: item.src, caption: cleanCaption(item.caption) };
+            const key = `${cleanItem.src}::${cleanItem.caption}`;
+            if (cleanItem.src && !existingSlideKeys.has(key)) {
+              slides.push(cleanItem);
+              existingSlideKeys.add(key);
+              addedSlides++;
+            }
+          });
+
+          const existingNotes = new Set(notes.map((n) => String(n).trim()));
+          let addedNotes = 0;
+          data.notes.forEach((n) => {
+            const text = String(n).trim();
+            if (text && !existingNotes.has(text)) {
+              notes.push(text);
+              existingNotes.add(text);
+              addedNotes++;
+            }
+          });
+
+          const savedOk = saveSlides();
+          saveNotes();
+          renderSlide();
+          renderNotes();
+          document.getElementById("backupStatus").textContent = savedOk
+            ? `تم دمج ${addedSlides} صورة جديدة و ${addedNotes} نص جديد من غير مسح أي حاجة.`
+            : "تم الدمج للعرض الحالي، لكن مساحة المتصفح امتلأت لحفظ الصور كاملة.";
+        } catch (err) {
+          document.getElementById("backupStatus").textContent = "تعذر قراءة الملف؛ تأكدي أنه ملف JSON صحيح من نفس الهدية.";
+        }
+        event.target.value = "";
+      };
+      reader.readAsText(file);
+    }
+
+    function unlock() {
+      const val = document.getElementById("passInput").value.trim().replace(/\s+/g, " ");
+      const err = document.getElementById("errorMsg");
+      if (val === SECRET_PASS) {
+        document.getElementById("lockScreen").classList.add("hidden");
+        document.getElementById("mainScreen").classList.remove("hidden");
+        renderSlide();
+        renderNotes();
+        updateCounter();
+        setInterval(updateCounter, 1000);
+      } else {
+        err.textContent = "كلمة السر غير صحيحة، حاولي مرة أخرى";
+      }
+    }
+
+    function updateCounter() {
+      const now = new Date();
+      const diff = Math.max(0, now - START_DATE);
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      document.getElementById("days").textContent = days;
+      document.getElementById("hours").textContent = hours;
+      document.getElementById("minutes").textContent = minutes;
+    }
+
+    function renderSlide() {
+      if (!slides.length) {
+        document.getElementById("memoryImg").src = "";
+        document.getElementById("memoryCaption").textContent = "لا توجد صور بعد، أضيفي صورة من المعرض!";
+        document.getElementById("slideCount").textContent = "0 / 0";
+        return;
+      }
+      const item = slides[currentSlide];
+      const text = cleanCaption(item.caption);
+      document.getElementById("memoryImg").src = item.src;
+      document.getElementById("memoryCaption").textContent = text;
+      document.getElementById("slideCount").textContent = `${currentSlide + 1} / ${slides.length}`;
+    }
+
+    function nextSlide() {
+      if (!slides.length) return;
+      currentSlide = (currentSlide + 1) % slides.length;
+      renderSlide();
+    }
+
+    function prevSlide() {
+      if (!slides.length) return;
+      currentSlide = (currentSlide - 1 + slides.length) % slides.length;
+      renderSlide();
+    }
+
+    function deleteCurrentSlide() {
+      if (!slides.length) return;
+      slides.splice(currentSlide, 1);
+      if (currentSlide >= slides.length) currentSlide = Math.max(0, slides.length - 1);
+      saveSlides();
+      renderSlide();
+    }
+
+    function compressImage(file, maxWidth = 900, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function addFromGallery(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+
+      const captionBox = document.getElementById("newCaption");
+      const statusEl = document.getElementById("uploadStatus");
+      const customCaption = cleanCaption(captionBox.value);
+
+      statusEl.textContent = `جاري معالجة ${files.length} صورة...`;
+
+      let addedCount = 0;
+      for (const file of files) {
+        try {
+          const compressedSrc = await compressImage(file);
+          slides.push({ src: compressedSrc, caption: customCaption });
+          addedCount++;
+        } catch (err) {}
+      }
+
+      if (addedCount > 0) {
+        currentSlide = slides.length - 1;
+        const savedOk = saveSlides();
+        renderSlide();
+        statusEl.textContent = savedOk
+          ? `تمت إضافة ${addedCount} صورة (الإجمالي: ${slides.length}).`
+          : `تمت إضافة ${addedCount} صورة للعرض الحالي، لكن مساحة المتصفح امتلأت؛ احذفي بعض الصور القديمة لحفظ المزيد.`;
+      }
+
+      captionBox.value = "";
+      event.target.value = "";
+    }
+
+    function openLightbox() {
+      if (!slides.length) return;
+      const item = slides[currentSlide];
+      document.getElementById("lightboxImg").src = item.src;
+      document.getElementById("lightboxCaption").textContent = cleanCaption(item.caption);
+      document.getElementById("lightbox").classList.remove("hidden");
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.add("hidden");
+    }
+
+    function handleBackdropClick(event) {
+      if (event.target.id === "lightbox") closeLightbox();
+    }
+  </script>
+</body>
+</html>
